@@ -1,1 +1,1238 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Հարսանյական Հրավիրատոմս - Հայկ & Աննա</title>
+    <!-- Google Fonts for English/Latin text -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CUSTOM FONT SETUP --- */
+        /* IMPORTANT: Place 'Vrdznagir.otf' in the same folder as this HTML file */
+        @font-face {
+            font-family: 'Vrdznagir';
+            src: url('Vrdznagir.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+        }
 
+        :root {
+            --text-light: #ffffff;
+            --bg-white: #fdfbf7; /* Light Beige for main background */
+            --pure-white: #ffffff; /* Pure White for Timeline */
+            --text-chocolate: #3E2723; /* Button Color & Last Block BG */
+            --line-color: rgba(62, 39, 35, 0.2);
+            --font-sans: 'Montserrat', sans-serif;
+            --font-armenian: 'Vrdznagir', serif; /* Custom Armenian Font */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            color: var(--text-light);
+            font-family: var(--font-sans); /* Default for numbers/English */
+            overflow-x: hidden;
+        }
+
+        /* Apply Armenian Font to all specific text elements */
+        h1, h2, h3, p, span, div, label, button, input, textarea {
+            font-family: var(--font-armenian);
+        }
+        
+        /* Keep numbers and time in Sans-Serif for readability if needed, 
+           or remove this block to apply Vrdznagir everywhere */
+        .time-number, .date-num, .countdown-timer-container {
+            font-family: var(--font-sans); 
+        }
+
+        /* --- Full Screen Hero Section --- */
+        .hero {
+            position: relative;
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            filter: brightness(0.6);
+        }
+
+        /* --- Top Controls --- */
+        .top-controls {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            padding: 30px 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform: scale(0.85);
+            transform-origin: top center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent);
+        }
+
+        .instruction-text {
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            opacity: 0.9;
+            font-weight: 300;
+            
+            opacity: 0;
+            animation: slideDownSlow 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            animation-delay: 0.2s;
+        }
+
+        .progress-container {
+            width: 50%;
+            max-width: 180px;
+            height: 1px;
+            background: rgba(255,255,255,0.4);
+            position: relative;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            
+            opacity: 0;
+            animation: fadeIn 1.5s ease forwards;
+            animation-delay: 1.5s;
+        }
+
+        .play-icon-on-line {
+            width: 0; 
+            height: 0; 
+            border-top: 3px solid transparent;
+            border-bottom: 3px solid transparent;
+            border-left: 5px solid white;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .main-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .heart-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            
+            opacity: 0;
+            animation: slideDownSlow 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            animation-delay: 0.5s;
+        }
+
+        .heart-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: white;
+        }
+
+        .skip-icon svg {
+            width: 14px;
+            height: 14px;
+            fill: white;
+            opacity: 0.8;
+            
+            opacity: 0;
+            animation: fadeIn 1.5s ease forwards;
+            animation-delay: 1.8s;
+        }
+
+        /* --- Bottom Text Overlay --- */
+        .bottom-overlay {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            padding: 0 20px 60px;
+            text-align: center;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .initials-wrapper {
+            position: relative;
+            width: 180px;
+            height: 160px; 
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .vertical-line-long {
+            position: absolute;
+            width: 1px;
+            height: 60%;
+            background-color: rgba(255,255,255,0.5);
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            animation: fadeIn 1.5s ease forwards;
+            animation-delay: 0.5s;
+        }
+
+        .initial-letter {
+            font-family: var(--font-armenian);
+            font-size: 5.5rem;
+            font-weight: 400;
+            position: absolute;
+            opacity: 0;
+        }
+
+        .letter-h {
+            left: 10px;
+            top: 0;
+            animation: slideInLeftSlow 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            animation-delay: 0.8s;
+        }
+
+        .letter-a {
+            right: 10px;
+            bottom: 0;
+            animation: slideInRightSlow 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            animation-delay: 1.0s;
+        }
+
+        .names-full {
+            font-family: var(--font-armenian);
+            font-size: 1.1rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            font-weight: 400;
+            opacity: 0;
+            animation: slideUpFade 1s ease forwards;
+            animation-delay: 2.2s;
+        }
+
+        .date-full {
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            opacity: 0.8;
+            font-weight: 300;
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+            animation-delay: 2.6s;
+        }
+
+        /* Animations */
+        @keyframes slideDownSlow {
+            from { opacity: 0; transform: translateY(-40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInLeftSlow {
+            from { opacity: 0; transform: translate(-60px, 0); }
+            to { opacity: 1; transform: translate(0, 0); }
+        }
+
+        @keyframes slideInRightSlow {
+            from { opacity: 0; transform: translate(60px, 0); }
+            to { opacity: 1; transform: translate(0, 0); }
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Scroll Hint */
+        .scroll-hint {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 3;
+            opacity: 0.6;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-8px);}
+            60% {transform: translateY(-4px);}
+        }
+
+        /* --- Content Container (Light Beige Background) --- */
+        .content-container {
+            background-color: var(--bg-white);
+            color: var(--text-chocolate);
+            padding-bottom: 0;
+        }
+
+        /* --- Guest Message Block --- */
+        .guest-message-section {
+            padding: 50px 20px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .guest-title {
+            font-family: var(--font-armenian);
+            font-size: 2rem;
+            font-style: italic;
+            font-weight: 400;
+            margin-bottom: 15px;
+            color: var(--text-chocolate);
+            
+            /* Capitalize first letter only */
+            text-transform: capitalize; 
+            
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: all 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .guest-message-section.visible .guest-title {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .guest-text {
+            font-family: var(--font-armenian);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #4E342E;
+            max-width: 500px;
+            margin: 0 auto;
+            font-weight: 300;
+            
+            opacity: 0;
+            transition: opacity 1.5s ease 0.5s;
+        }
+
+        .guest-message-section.visible .guest-text {
+            opacity: 1;
+        }
+
+        /* --- Compact Cascade Date Block --- */
+        .date-cascade-section {
+            padding: 0 20px 0; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 160px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .date-cascade-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .date-stack {
+            position: relative;
+            width: 100px;
+            height: 160px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .date-num {
+            font-family: var(--font-armenian);
+            font-size: 5rem;
+            font-weight: 300;
+            color: var(--text-chocolate);
+            position: absolute;
+            line-height: 0.8;
+            opacity: 0;
+            transform: translateY(20px); 
+            transition: opacity 1s ease;
+        }
+
+        /* Specific Slide Animations for Numbers */
+        
+        /* 11 comes from LEFT */
+        .date-num:nth-child(1) {
+            top: 0;
+            left: 5px;
+            animation: slideInFromLeftDate 3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            animation-play-state: paused;
+        }
+
+        /* 07 comes from RIGHT */
+        .date-num:nth-child(2) {
+            top: 50px;
+            right: 5px;
+            animation: slideInFromRightDate 3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            animation-play-state: paused;
+        }
+
+        /* 27 comes from LEFT again */
+        .date-num:nth-child(3) {
+            top: 100px;
+            left: 10px;
+            animation: slideInFromLeftDate 3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            animation-play-state: paused;
+        }
+
+        /* Trigger animations when visible class is added */
+        .date-cascade-section.visible .date-num {
+            animation-play-state: running;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes slideInFromLeftDate {
+            from { opacity: 0; transform: translate(-50px, 20px); }
+            to { opacity: 1; transform: translate(0, 0); }
+        }
+
+        @keyframes slideInFromRightDate {
+            from { opacity: 0; transform: translate(50px, 20px); }
+            to { opacity: 1; transform: translate(0, 0); }
+        }
+
+        /* --- New Image Block (Moved Down with Margin Top) --- */
+        .image-block-section {
+            padding: 0 0 30px;
+            display: flex;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s;
+            margin-top: 40px;
+        }
+
+        .image-block-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .wedding-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* --- Timeline / Schedule Section (PURE WHITE BACKGROUND) --- */
+        .timeline-section {
+            padding: 40px 20px 60px;
+            max-width: 400px;
+            margin: 0 auto 0;
+            background-color: var(--pure-white);
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s;
+        }
+
+        .timeline-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .timeline-title {
+            font-family: var(--font-armenian);
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+            text-transform: capitalize; /* Capitalize first letter only */
+            color: var(--text-chocolate);
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            position: relative;
+            padding-bottom: 40px;
+            
+            /* Initial state for slide animation */
+            opacity: 0;
+            transform: translateX(50px); /* Start from right */
+            transition: all 2s cubic-bezier(0.2, 0.8, 0.2, 1); /* Very slow and aesthetic */
+        }
+
+        .timeline-section.visible .timeline-item {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Staggered delays for each item sliding from right to left */
+        .timeline-section.visible .timeline-item:nth-child(1) { transition-delay: 0.2s; }
+        .timeline-section.visible .timeline-item:nth-child(2) { transition-delay: 0.6s; }
+        .timeline-section.visible .timeline-item:nth-child(3) { transition-delay: 1.0s; }
+        .timeline-section.visible .timeline-item:nth-child(4) { transition-delay: 1.4s; }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        /* Vertical Line connecting items */
+        .timeline-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 30px;
+            top: 65px;
+            bottom: -5px;
+            width: 1px;
+            background-color: var(--line-color);
+            opacity: 0;
+            transition: opacity 1s ease 1s;
+        }
+
+        .timeline-section.visible .timeline-item:not(:last-child)::after {
+            opacity: 1;
+        }
+
+        .timeline-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 20px;
+            flex-shrink: 0;
+            color: var(--text-chocolate);
+        }
+
+        .timeline-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .timeline-content {
+            padding-top: 5px;
+            flex-grow: 1;
+        }
+
+        .timeline-time {
+            font-family: var(--font-sans); /* Keep time in sans for clarity */
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-chocolate);
+            margin-bottom: 4px;
+        }
+
+        .timeline-desc {
+            font-family: var(--font-armenian);
+            font-size: 0.9rem;
+            color: #5D4037;
+            font-weight: 300;
+            margin-bottom: 8px;
+            text-transform: capitalize; /* Capitalize first letter of descriptions too */
+        }
+
+        /* Address and Map Button Styles */
+        .timeline-address {
+            font-family: var(--font-armenian);
+            font-size: 0.8rem;
+            color: #795548;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .map-link {
+            display: inline-block;
+            font-size: 0.75rem;
+            color: var(--text-chocolate);
+            text-decoration: none;
+            border-bottom: 1px solid var(--text-chocolate);
+            padding-bottom: 2px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 1s ease-out;
+        }
+
+        .timeline-section.visible .map-link {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Staggered delay for map links */
+        .timeline-item:nth-child(1) .map-link { transition-delay: 0.8s; }
+        .timeline-item:nth-child(2) .map-link { transition-delay: 1.2s; }
+        .timeline-item:nth-child(3) .map-link { transition-delay: 1.6s; }
+        .timeline-item:nth-child(4) .map-link { transition-delay: 2.0s; }
+
+        .map-link:hover {
+            opacity: 0.7;
+        }
+
+        /* --- Countdown Section (Image Background + Small Text + Black Filter) --- */
+        .countdown-section {
+            position: relative;
+            width: 100%;
+            height: 120px; /* Same height as the image above */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s;
+        }
+
+        .countdown-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Background Image for Countdown */
+        .countdown-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            filter: brightness(0.4); /* Darken image so text is readable */
+        }
+
+        /* BLACK FILTER OVERLAY */
+        .countdown-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); /* Semi-transparent black filter */
+            z-index: 1;
+        }
+
+        .countdown-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: #ffffff;
+            width: 100%;
+        }
+
+        .countdown-title {
+            font-family: var(--font-armenian);
+            font-size: 1.1rem; /* Smaller title */
+            font-style: italic;
+            margin-bottom: 2px;
+            letter-spacing: 1px;
+            
+            /* Animation: Slide from Left to Right */
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: all 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s;
+            text-transform: capitalize; /* Capitalize first letter only */
+        }
+
+        .countdown-section.visible .countdown-title {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .countdown-date {
+            font-family: var(--font-armenian);
+            font-size: 0.65rem; /* Smaller date */
+            color: #e0e0e0;
+            margin-bottom: 8px;
+            font-weight: 300;
+            
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: all 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) 1.0s;
+        }
+
+        .countdown-section.visible .countdown-date {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .countdown-timer-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: all 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) 1.2s;
+        }
+
+        .countdown-section.visible .countdown-timer-container {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .time-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-number {
+            font-family: var(--font-sans);
+            font-size: 1.4rem; /* Smaller numbers */
+            font-weight: 400;
+            line-height: 1;
+            margin-bottom: 2px;
+        }
+
+        .time-label {
+            font-family: var(--font-armenian);
+            font-size: 0.55rem; /* Very small labels */
+            color: #cccccc;
+            text-transform: capitalize;
+            letter-spacing: 0.5px;
+        }
+
+        /* Progress Bar Style */
+        .progress-bar-container {
+            width: 60%;
+            max-width: 200px;
+            height: 1px;
+            background-color: rgba(255,255,255,0.3);
+            position: relative;
+            margin: 8px auto 0;
+            
+            opacity: 0;
+            transition: opacity 1.5s ease 1.4s;
+        }
+
+        .countdown-section.visible .progress-bar-container {
+            opacity: 1;
+        }
+
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 5px rgba(255,255,255,0.5);
+        }
+
+        /* --- RSVP Form Section --- */
+        .rsvp-section {
+            background-color: var(--bg-white);
+            padding: 50px 20px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.9s;
+        }
+
+        .rsvp-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .rsvp-title {
+            font-family: var(--font-armenian);
+            font-size: 1.8rem;
+            font-style: italic;
+            margin-bottom: 10px;
+            color: var(--text-chocolate);
+            text-transform: capitalize; /* Capitalize first letter only */
+        }
+
+        .rsvp-deadline {
+            font-family: var(--font-armenian);
+            font-size: 0.85rem;
+            color: #795548;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        .rsvp-form {
+            max-width: 400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-chocolate);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(62, 39, 35, 0.2);
+            background-color: #fff;
+            font-family: var(--font-armenian);
+            font-size: 0.9rem;
+            color: var(--text-chocolate);
+            border-radius: 4px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            border-color: var(--text-chocolate);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Radio Buttons Styling */
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: var(--text-chocolate);
+            cursor: pointer;
+        }
+
+        .radio-label input[type="radio"] {
+            accent-color: var(--text-chocolate);
+            width: 16px;
+            height: 16px;
+        }
+
+        .submit-btn {
+            background-color: var(--text-chocolate);
+            color: #fff;
+            border: none;
+            padding: 15px;
+            font-family: var(--font-armenian);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .submit-btn:hover {
+            background-color: #5D4037;
+        }
+
+        /* --- Final Signature Block (Button Color Background) --- */
+        .signature-section {
+            width: 100%;
+            height: 120px; /* Same height as countdown/image blocks */
+            background-color: var(--text-chocolate); /* Matches Submit Button Color */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) 1.1s;
+        }
+
+        .signature-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .signature-names {
+            font-family: var(--font-armenian);
+            font-size: 1.6rem;
+            font-style: italic;
+            color: #ffffff; /* White text on chocolate */
+            margin-bottom: 5px;
+            text-transform: capitalize; /* Capitalize first letter only */
+        }
+
+        .signature-text {
+            font-family: var(--font-armenian);
+            font-size: 0.85rem;
+            color: #d7ccc8; /* Light beige text */
+            letter-spacing: 1px;
+            text-transform: capitalize; /* Capitalize first letter only */
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Audio Player (Hidden but functional) -->
+    <audio id="weddingMusic" loop>
+        <source src="https://cdn.shopify.com/s/files/1/0771/6290/5791/files/Nerses_Avetisyan_-_Ser_kga.mp3?v=1796417043" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Main Hero Section -->
+    <header class="hero">
+        <!-- Background Image -->
+        <img src="https://cdn.shopify.com/s/files/1/0771/6290/5791/files/download_52.jpg?v=1796405816" alt="Wedding Couple" class="hero-bg">
+
+        <!-- Top Controls -->
+        <div class="top-controls">
+            <div class="instruction-text">Սեղմեք սրտիկին</div>
+            
+            <div class="progress-container">
+                <div class="play-icon-on-line"></div>
+            </div>
+
+            <div class="main-controls">
+                <button class="control-btn skip-icon">
+                    <svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
+                </button>
+                
+                <button class="control-btn heart-btn" onclick="toggleHeart(this)">
+                    <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </button>
+                
+                <button class="control-btn skip-icon">
+                    <svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Text Overlay -->
+        <div class="bottom-overlay">
+            <div class="initials-wrapper">
+                <div class="vertical-line-long"></div>
+                <div class="initial-letter letter-h">Հ</div>
+                <div class="initial-letter letter-a">Ա</div>
+            </div>
+            
+            <div class="names-full">ՀԱՅԿ & ԱՆՆԱ</div>
+            <div class="date-full">11 . 07 . 2027</div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="scroll-hint">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5">
+                <path d="M12 5v14M19 12l-7 7-7-7"/>
+            </svg>
+        </div>
+    </header>
+
+    <!-- White Content Area -->
+    <div class="content-container">
+        
+        <!-- Guest Message Block -->
+        <section class="guest-message-section scroll-animate">
+            <h2 class="guest-title">Սիրելի՛ հյուրեր</h2>
+            <p class="guest-text">
+                Մենք անչափ երջանիկ կլինենք կիսելու Ձեզ հետ մեր կյանքի ամենագլխավոր օրվա ուրախությունը՝ մեր հարսանիքի օրը։
+            </p>
+        </section>
+
+        <!-- Compact Cascade Date Block -->
+        <section class="date-cascade-section scroll-animate" id="dateSection">
+            <div class="date-stack">
+                <div class="date-num">11</div>
+                <div class="date-num">07</div>
+                <div class="date-num">27</div>
+            </div>
+        </section>
+
+        <!-- Rectangular Image Block (Moved Down) -->
+        <section class="image-block-section scroll-animate" id="imageSection">
+            <img src="https://cdn.shopify.com/s/files/1/0771/6290/5791/files/download_53.jpg?v=1796411112" alt="Wedding Details" class="wedding-image">
+        </section>
+
+        <!-- Timeline / Schedule Section (PURE WHITE BG + ADDRESSES) -->
+        <section class="timeline-section scroll-animate" id="timelineSection">
+            <h2 class="timeline-title">Ժամանակացույց</h2>
+            
+            <!-- Item 1: Groom's House -->
+            <div class="timeline-item">
+                <div class="timeline-icon">
+                    <img src="https://cdn.shopify.com/s/files/1/0771/6290/5791/files/businessman_with_bow_tie_hand_drawn_style_vector_illustration_9c7a9ae0-cf74-458d-ac07-a57fa48ef385.jpg?v=1796413032" alt="Groom">
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-time">10:00</div>
+                    <div class="timeline-desc">Փեսայի տուն</div>
+                    <div class="timeline-address">ք. Երևան, Արաբկիր վարչական շրջան</div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Yerevan+Arabkir" target="_blank" class="map-link">Տեսնել քարտեզում</a>
+                </div>
+            </div>
+
+            <!-- Item 2: Bride's House (Icon: Glasses) -->
+            <div class="timeline-item">
+                <div class="timeline-icon">
+                    <img src="https://cdn.shopify.com/s/files/1/0771/6290/5791/files/Screenshot_2026-12-04_232906.png?v=1796413047" alt="Bride">
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-time">12:00</div>
+                    <div class="timeline-desc">Հարսի տուն</div>
+                    <div class="timeline-address">ք. Երևան, Կենտրոն վարչական շրջան</div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Yerevan+Kentron" target="_blank" class="map-link">Տեսնել քարտեզում</a>
+                </div>
+            </div>
+
+            <!-- Item 3: Ceremony (Icon: Rings SVG) -->
+            <div class="timeline-item">
+                <div class="timeline-icon">
+                    <img src="https://cdn.shopify.com/s/files/1/0771/6290/5791/files/download-_25.svg?v=1794686862" alt="Rings">
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-time">15:00</div>
+                    <div class="timeline-desc">Պսակադրություն</div>
+                    <div class="timeline-address">Սուրբ Գրիգոր Լուսավորիչ եկեղեցի</div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Saint+Gregory+the+Illuminator+Cathedral+Yerevan" target="_blank" class="map-link">Տեսնել քարտեզում</a>
+                </div>
+            </div>
+
+            <!-- Item 4: Wedding Ceremony/Party (Icon: Rings/Heart) -->
+            <div class="timeline-item">
+                <div class="timeline-icon">
+                    <img src="https://cdn.shopify.com/s/files/1/0771/6290/5791/files/Screenshot_2026-12-04_232948.png?v=1796413046" alt="Party">
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-time">17:30</div>
+                    <div class="timeline-desc">Հարսանյաց արարողություն</div>
+                    <div class="timeline-address">«Golden Horse» առանձնատուն, Կոմիտասի պող. 102</div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Golden+Horse+Yerevan+Komitas+Avenue+102" target="_blank" class="map-link">Տեսնել քարտեզում</a>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Countdown Section (With Black Filter Overlay) -->
+        <section class="countdown-section scroll-animate" id="countdownSection">
+            <!-- Background Image -->
+            <img src="https://cdn.shopify.com/s/files/1/0771/6290/5791/files/download_54.jpg?v=1796414894" alt="Countdown Background" class="countdown-bg">
+            <!-- BLACK FILTER OVERLAY -->
+            <div class="countdown-overlay"></div>
+            
+            <div class="countdown-content">
+                <div class="countdown-title">Մինչ մեր հարսանիքը մնացել է</div>
+                <div class="countdown-date">Շաբաթ, Հուլիս 11, 2027, 17:30</div>
+
+                <div class="countdown-timer-container">
+                    <div class="time-block">
+                        <div class="time-number" id="days">00</div>
+                        <div class="time-label">Օր</div>
+                    </div>
+                    <div class="time-block">
+                        <div class="time-number" id="hours">00</div>
+                        <div class="time-label">Ժամ</div>
+                    </div>
+                    <div class="time-block">
+                        <div class="time-number" id="minutes">00</div>
+                        <div class="time-label">Րոպե</div>
+                    </div>
+                    <div class="time-block">
+                        <div class="time-number" id="seconds">00</div>
+                        <div class="time-label">Վայրկյան</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-dot"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RSVP Form Section -->
+        <section class="rsvp-section scroll-animate" id="rsvpSection">
+            <h2 class="rsvp-title">Հաստատում</h2>
+            <p class="rsvp-deadline">Խնդրում ենք պատասխանել մինչև հուլիսի 5-ը</p>
+            
+            <form class="rsvp-form" onsubmit="sendToTelegram(event)">
+                <div class="form-group">
+                    <label class="form-label">Անուն Ազգանուն</label>
+                    <input type="text" id="guestName" class="form-input" placeholder="Ձեր անունը և ազգանունը" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Քանակը (ում կողմից)</label>
+                    <input type="number" id="guestCount" class="form-input" placeholder="Օրինակ՝ 2" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Մասնակցություն</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="attendance" value="yes" checked>
+                            Այո, սիրով կմասնակցեմ
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="attendance" value="no">
+                            Ոչ, ցավոք չեմ կարող
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Մաղթանք / Հաղորդագրություն</label>
+                    <textarea id="guestMessage" class="form-textarea" placeholder="Ձեր մաղթանքները..."></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Ուղարկել</button>
+            </form>
+        </section>
+
+        <!-- Final Signature Block (Button Color Background) -->
+        <section class="signature-section scroll-animate" id="signatureSection">
+            <div class="signature-names">Սիրով Հայկ և Աննա</div>
+            <div class="signature-text">Սպասում ենք Ձեզ անհամբեր</div>
+        </section>
+
+    </div>
+
+    <script>
+        // Heart Toggle Function & Music Play
+        function toggleHeart(btn) {
+            const svg = btn.querySelector('svg');
+            const audio = document.getElementById('weddingMusic');
+            
+            if (btn.style.borderColor === 'white') {
+                btn.style.borderColor = 'rgba(255,255,255,0.5)';
+                svg.style.fill = 'white';
+                audio.pause();
+            } else {
+                btn.style.borderColor = 'white';
+                svg.style.fill = '#ff4d4d';
+                // Note: Browsers require user interaction to play audio. 
+                // This click serves as that interaction.
+                audio.play().catch(error => console.log("Audio play failed:", error));
+            }
+        }
+
+        // Countdown Timer Logic
+        function updateCountdown() {
+            const weddingDate = new Date('July 11, 2027 17:30:00').getTime();
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+
+            if (distance < 0) {
+                document.getElementById("days").innerHTML = "00";
+                document.getElementById("hours").innerHTML = "00";
+                document.getElementById("minutes").innerHTML = "00";
+                document.getElementById("seconds").innerHTML = "00";
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerHTML = days.toString().padStart(2, '0');
+            document.getElementById("hours").innerHTML = hours.toString().padStart(2, '0');
+            document.getElementById("minutes").innerHTML = minutes.toString().padStart(2, '0');
+            document.getElementById("seconds").innerHTML = seconds.toString().padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown(); // Run immediately
+
+        // RSVP Form Submission to Telegram
+        function sendToTelegram(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('guestName').value;
+            const count = document.getElementById('guestCount').value;
+            const attendance = document.querySelector('input[name="attendance"]:checked').value;
+            const message = document.getElementById('guestMessage').value;
+            
+            const attendanceText = attendance === 'yes' ? 'Այո, սիրով կմասնակցեմ' : 'Ոչ, ցավոք չեմ կարող';
+            
+            // Construct the message
+            const text = `👋 Ողջույն, ես ${name}-ն եմ:\n👥 Քանակը՝ ${count} հոգի:\n✅ Մասնակցություն՝ ${attendanceText}:\n💌 Մաղթանք/Հաղորդագրություն: ${message || '-'}`;
+            
+            // Encode for URL
+            const encodedText = encodeURIComponent(text);
+            
+            // Telegram Link (Direct message to number)
+            const telegramUrl = `https://t.me/+37493230141?text=${encodedText}`;
+            
+            window.open(telegramUrl, '_blank');
+        }
+
+        // Scroll Animation Logic (Intersection Observer)
+        document.addEventListener("DOMContentLoaded", function() {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.2 // Trigger when 20% of element is visible
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        // Optional: unobserve after triggering once
+                        // observer.unobserve(entry.target); 
+                    }
+                });
+            }, observerOptions);
+
+            // Select all elements with 'scroll-animate' class
+            const animatedElements = document.querySelectorAll('.scroll-animate');
+            animatedElements.forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>
